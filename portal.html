@@ -769,13 +769,16 @@ if (!checkAccess()) {
     localStorage.setItem('msb_email', email);
     if (name) localStorage.setItem('msb_name', name);
 
+    // One retry if the first try fails; the reader gets the bonuses either way.
+    const signUp = () => fetch(gateForm.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ email, name, 'form-name': 'media-secrets-portal', _subject: 'Media Secrets bonus sign-up: ' + (name || email) })
+    });
     try {
-      await fetch(gateForm.action, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ email, name, 'form-name': 'media-secrets-portal' })
-      });
-    } catch (err) { /* form still works via localStorage */ }
+      const res = await signUp();
+      if (!res.ok) await signUp();
+    } catch (err) { await signUp().catch(() => {}); }
 
     gateScreen.style.display = 'none';
     portalWrap.classList.add('active');
