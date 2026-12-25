@@ -989,11 +989,13 @@ form.addEventListener('submit', async (e) => {
   btn.disabled = true;
 
   try {
-    const res = await fetch(form.action, {
+    const signUp = () => fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ email: email, 'form-name': 'media-secrets-bonuses' })
+      body: JSON.stringify({ email: email, 'form-name': 'media-secrets-bonuses', _subject: 'Media Secrets bonus sign-up: ' + email })
     });
+    let res = await signUp();
+    if (!res.ok) res = await signUp(); // one retry; the reader gets the bonuses either way
 
     localStorage.setItem('msb_email', email);
 
